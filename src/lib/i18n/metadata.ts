@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LOCALES, type AppLocale } from "./config";
+import { localizePublicPathname } from "./localized-paths";
 
 function resolveMetadataBase(): URL {
   const raw = process.env.NEXT_PUBLIC_SITE_URL;
@@ -26,19 +27,21 @@ export function buildLocalizedMetadata({
   description: string;
   noIndex?: boolean;
 }): Metadata {
-  const cleanPath = pathname === "/" ? "" : pathname;
   const languages: Record<string, string> = {};
   for (const item of LOCALES) {
-    languages[item] = `/${item}${cleanPath}`;
+    const localized = localizePublicPathname(pathname, item);
+    languages[item] = `/${item}${localized}`;
   }
-  languages["x-default"] = `/fr${cleanPath}`;
+  languages["x-default"] = `/fr${localizePublicPathname(pathname, "fr")}`;
+
+  const canonicalPath = localizePublicPathname(pathname, locale);
 
   return {
     metadataBase: resolveMetadataBase(),
     title,
     description,
     alternates: {
-      canonical: `/${locale}${cleanPath}`,
+      canonical: `/${locale}${canonicalPath}`,
       languages,
     },
     ...(noIndex ? { robots: { index: false, follow: false } } : {}),

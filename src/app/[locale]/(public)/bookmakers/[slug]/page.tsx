@@ -7,10 +7,15 @@ import { PaymentMethodList } from "@/components/business/PaymentMethodList";
 import { RatingScore } from "@/components/business/RatingScore";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/lib/i18n/config";
 import { buildLocalizedMetadata } from "@/lib/i18n/metadata";
+import {
+  buildBookmakerFaqJsonLd,
+  buildBreadcrumbJsonLd,
+  serializeSafeJsonLd,
+} from "@/lib/seo/json-ld";
+import { resolvePublicSiteUrl } from "@/lib/seo/site-url";
 import { PageViewTracker } from "@/modules/offers/components/PageViewTracker";
 import { getBookmaker } from "@/modules/offers/public-service";
 import { resolvePublicRequestCountry } from "@/server/geo/request-country";
@@ -22,7 +27,10 @@ export async function generateMetadata({
 }) {
   const { locale, slug } = await params;
   const resolvedLocale: AppLocale = locale === "en" ? "en" : "fr";
-  const detail = await getBookmaker({ slug, countryCode: "GLOBAL", locale: resolvedLocale });
+  const [t, detail] = await Promise.all([
+    getTranslations({ locale: resolvedLocale, namespace: "publicCatalog" }),
+    getBookmaker({ slug, countryCode: "GLOBAL", locale: resolvedLocale }),
+  ]);
 
   if (!detail) {
     notFound();
@@ -31,10 +39,10 @@ export async function generateMetadata({
   return buildLocalizedMetadata({
     locale: resolvedLocale,
     pathname: `/bookmakers/${slug}`,
-    title: `${detail.bookmaker.name} — Avis & Bonus | BONUVO`,
+    title: t("bookmakerMetaTitle", { name: detail.bookmaker.name }),
     description:
       detail.bookmaker.description ||
-      `${detail.bookmaker.name} — BONUVO: SMART OFFERS. BETTER CHOICES.`,
+      t("bookmakerMetaFallbackDescription", { name: detail.bookmaker.name }),
   });
 }
 
@@ -60,29 +68,6 @@ export default async function BookmakerDetailPage({
     notFound();
   }
 
-  if (!detail.eligibleInCountry) {
-    return (
-      <div className="mx-auto max-w-[900px] space-y-6 px-4 py-10 sm:px-6">
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/bookmakers">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>{t("bookmakersTitle")}</span>
-          </Link>
-        </Button>
-        <EmptyState
-          icon={<AlertTriangle className="h-6 w-6 text-warning" aria-hidden="true" />}
-          title={t("offerIneligibleTitle", { country: detail.requestedCountryCode })}
-          description={t("offerIneligibleDescription")}
-          action={
-            <Button asChild variant="primary" size="sm">
-              <Link href="/bookmakers">{t("bookmakersTitle")}</Link>
-            </Button>
-          }
-        />
-      </div>
-    );
-  }
-
   const criteria = detail.rating
     ? [
         { label: t("bookmakerScoreBonus"), score: detail.rating.bonusScore },
@@ -93,8 +78,23 @@ export default async function BookmakerDetailPage({
       ]
     : [];
 
+  const siteBase = resolvePublicSiteUrl();
+  const breadcrumbJsonLd = serializeSafeJsonLd(
+    buildBreadcrumbJsonLd([
+      { name: "BONUVO", url: `${siteBase}/${resolvedLocale}` },
+      { name: t("bookmakersTitle"), url: `${siteBase}/${resolvedLocale}/bookmakers` },
+      { name: detail.bookmaker.name, url: `${siteBase}/${resolvedLocale}/bookmakers/${slug}` },
+    ]),
+  );
+  const faqData = buildBookmakerFaqJsonLd({ detail, locale: resolvedLocale });
+  const faqJsonLd = faqData ? serializeSafeJsonLd(faqData) : null;
+
   return (
     <div className="mx-auto max-w-[1100px] space-y-8 px-4 py-8 sm:px-6 sm:py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd }} />
+      {faqJsonLd ? (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqJsonLd }} />
+      ) : null}
       <PageViewTracker
         path={`/${resolvedLocale}/bookmakers/${slug}`}
         bookmakerId={detail.bookmaker.id}
@@ -236,7 +236,26 @@ export default async function BookmakerDetailPage({
         </Card>
       </div>
 
-      {detail.activeOffers.length > 0 ? (
+      {!detail.eligibleInCountry ? (
+        <section
+          aria-label={t("offerIneligibleTitle", { country: detail.requestedCountryCode })}
+          className="rounded-card border border-warning/40 bg-warning/5 p-6"
+        >
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" aria-hidden="true" />
+            <div className="space-y-2">
+              <h2 className="font-display text-lg font-bold text-fg">
+                {t("offerIneligibleTitle", { country: detail.requestedCountryCode })}
+              </h2>
+              <p className="text-sm text-fg-muted">{t("offerIneligibleDescription")}</p>
+              <p className="text-xs font-medium text-fg-muted">
+                {t("bookmakerIneligibleEligibleList")}{" "}
+                {detail.countryLicenses.map((c) => c.countryCode).join(", ") || "—"}
+              </p>
+            </div>
+          </div>
+        </section>
+      ) : detail.activeOffers.length > 0 ? (
         <section className="space-y-4">
           <h2 className="font-display text-xl font-bold text-fg">{t("offersTitle")}</h2>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">

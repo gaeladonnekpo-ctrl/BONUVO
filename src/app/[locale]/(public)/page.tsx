@@ -14,8 +14,9 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/lib/i18n/config";
 import { buildLocalizedMetadata } from "@/lib/i18n/metadata";
-import { serializeSafeJsonLd } from "@/lib/seo/json-ld";
-import { CountryGate } from "@/modules/offers/components/CountryGate";
+import { buildOrganizationJsonLd, serializeSafeJsonLd } from "@/lib/seo/json-ld";
+import { resolvePublicSiteUrl } from "@/lib/seo/site-url";
+import { CountryFallbackBanner } from "@/modules/offers/components/CountryFallbackBanner";
 import { PageViewTracker } from "@/modules/offers/components/PageViewTracker";
 import { listBookmakers, listOffers, listPromoCodes } from "@/modules/offers/public-service";
 import { resolvePublicRequestCountry } from "@/server/geo/request-country";
@@ -23,13 +24,12 @@ import { resolvePublicRequestCountry } from "@/server/geo/request-country";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const resolvedLocale: AppLocale = locale === "en" ? "en" : "fr";
-  const tBrand = await getTranslations({ locale: resolvedLocale, namespace: "brand" });
   const tHome = await getTranslations({ locale: resolvedLocale, namespace: "home" });
 
   return buildLocalizedMetadata({
     locale: resolvedLocale,
     pathname: "/",
-    title: tBrand("fullSignature"),
+    title: tHome("metaTitle"),
     description: tHome("heroDescription"),
   });
 }
@@ -69,7 +69,7 @@ export default async function PublicHomePage({
     logoUrl: bm.logoUrl,
     licenseSummary: bm.licenseSummary ?? undefined,
   }));
-  const siteBase = process.env.NEXT_PUBLIC_SITE_URL ?? "https://bonuvo.vercel.app";
+  const siteBase = resolvePublicSiteUrl();
   const jsonLd = serializeSafeJsonLd({
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -77,25 +77,32 @@ export default async function PublicHomePage({
     description: tHome("heroDescription"),
     url: `${siteBase}/${resolvedLocale}`,
   });
+  const orgJsonLd = serializeSafeJsonLd(
+    buildOrganizationJsonLd({
+      siteBase,
+      sameAs: OFFICIAL_BONUVO_CHANNELS.map((c) => c.href),
+    }),
+  );
 
   return (
     <div className="mx-auto max-w-[1200px] space-y-10 px-4 py-8 sm:space-y-12 sm:px-6 sm:py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: orgJsonLd }} />
       <PageViewTracker path={`/${resolvedLocale}`} countryCode={countryCode} />
 
       <section className="rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-card)] sm:p-10">
         <UiBadge tone="outline">{tHome("eyebrow")}</UiBadge>
         <div className="mt-5">
-          <h1 aria-label={tBrand("name")} className="inline-block">
-            <BrandLogo size="lg" decorative />
-          </h1>
+          <div className="inline-block">
+            <BrandLogo size="lg" />
+          </div>
           <p className="mt-2 font-display text-xs font-medium tracking-[0.22em] text-brand-tagline uppercase sm:text-sm">
             {tBrand("fullSignature")}
           </p>
         </div>
-        <h2 className="mt-6 max-w-3xl font-display text-2xl font-bold tracking-tight text-fg sm:text-3xl">
+        <h1 className="mt-6 max-w-3xl font-display text-2xl font-bold tracking-tight text-fg sm:text-3xl">
           {tHome("heroTitle")}
-        </h2>
+        </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-fg-muted sm:text-base">
           {tHome("heroDescription")}
         </p>
@@ -134,6 +141,10 @@ export default async function PublicHomePage({
           ) : null}
         </div>
 
+        {offersData.meta.fallbackApplied ? (
+          <CountryFallbackBanner countryCode={countryCode} />
+        ) : null}
+
         {topOffers.length > 0 ? (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {topOffers.map((offer) => (
@@ -144,13 +155,13 @@ export default async function PublicHomePage({
               />
             ))}
           </div>
-        ) : countryCode !== "GLOBAL" ? (
-          <CountryGate countryCode={countryCode} isCovered={offersData.meta.isCountryCovered} />
         ) : (
           <EmptyState
             icon={<BookOpenCheck className="h-5 w-5" aria-hidden="true" />}
             title={tHome("catalogEmptyTitle")}
-            description={tHome("catalogEmptyDescription")}
+            description={
+              countryCode === "FR" ? tCatalog("franceAnjNotice") : tHome("catalogEmptyDescription")
+            }
             action={
               <Button asChild variant="primary">
                 <Link href="/methodologie">

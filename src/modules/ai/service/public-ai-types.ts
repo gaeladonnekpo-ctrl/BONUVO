@@ -20,6 +20,7 @@ export interface PublicPredictionCardDto {
 
 export interface PublicFixtureDto {
   id: string;
+  slug?: string;
   leagueId: string;
   leagueName: string;
   leagueLogo: string;

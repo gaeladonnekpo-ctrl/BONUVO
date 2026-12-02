@@ -11,6 +11,7 @@ export const TRUST_PAGE_LINKS = [
   { key: "affiliation", href: "/affiliation" },
   { key: "responsible", href: "/jeu-responsable" },
   { key: "privacy", href: "/confidentialite" },
+  { key: "legalNotice", href: "/mentions-legales" },
 ] as const;
 
 export const ADMIN_NAV_LINKS = [

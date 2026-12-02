@@ -2,8 +2,9 @@ import { Building2 } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { AppLocale } from "@/lib/i18n/config";
 import { buildLocalizedMetadata } from "@/lib/i18n/metadata";
+import { EmptyState } from "@/components/ui/empty-state";
 import { BookmakerGrid } from "@/modules/offers/components/BookmakerGrid";
-import { CountryGate } from "@/modules/offers/components/CountryGate";
+import { CountryFallbackBanner } from "@/modules/offers/components/CountryFallbackBanner";
 import { PageViewTracker } from "@/modules/offers/components/PageViewTracker";
 import { listBookmakers } from "@/modules/offers/public-service";
 import { resolvePublicRequestCountry } from "@/server/geo/request-country";
@@ -53,8 +54,10 @@ export default async function BookmakersDirectoryPage({
         <p className="text-sm text-fg-muted sm:text-base">{t("bookmakersSubtitle")}</p>
       </header>
 
-      {bookmakers.length === 0 ? (
-        <CountryGate countryCode={countryCode} isCovered={meta.isCountryCovered} />
+      {meta.fallbackApplied ? <CountryFallbackBanner countryCode={countryCode} /> : null}
+
+      {countryCode === "FR" && bookmakers.length === 0 ? (
+        <EmptyState title={t("bookmakersEmptyTitle")} description={t("franceAnjNotice")} />
       ) : (
         <BookmakerGrid bookmakers={bookmakers} />
       )}

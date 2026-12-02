@@ -1,5 +1,5 @@
 import { ArrowLeft, CalendarClock, Lock, MapPin, Sparkles } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { z } from "zod";
 import { ConfidenceBadge } from "@/components/ai/ConfidenceBadge";
@@ -14,10 +14,20 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/lib/i18n/config";
+import { localizePublicPathname } from "@/lib/i18n/localized-paths";
 import { buildLocalizedMetadata } from "@/lib/i18n/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildSportsEventJsonLd,
+  serializeSafeJsonLd,
+} from "@/lib/seo/json-ld";
+import { resolvePublicSiteUrl } from "@/lib/seo/site-url";
 import { resolveFixturePresentation } from "@/modules/ai/model/fixture-status-label";
 import { isFixtureInActiveWindow } from "@/modules/ai/service/live-fixture-sync";
-import { getPublicFixtureDetail } from "@/modules/ai/service/public-ai-service";
+import {
+  getPublicFixtureDetailBySlug,
+  resolveFixtureSlugById,
+} from "@/modules/ai/service/public-ai-service";
 
 export const dynamic = "force-dynamic";
 
@@ -30,17 +40,33 @@ export async function generateMetadata({
 }) {
   const { locale, fixtureId } = await params;
   const resolvedLocale: AppLocale = locale === "en" ? "en" : "fr";
+  const isUuid = uuidSchema.safeParse(fixtureId).success;
+  const canonicalSlug = isUuid
+    ? ((await resolveFixtureSlugById(fixtureId)) ?? fixtureId)
+    : fixtureId;
+  const detail = !isUuid ? await getPublicFixtureDetailBySlug(fixtureId) : null;
+
+  const matchTitle = detail
+    ? resolvedLocale === "en"
+      ? `${detail.fixture.homeTeamName} vs ${detail.fixture.awayTeamName} — AI Match Forecast | BONUVO`
+      : `${detail.fixture.homeTeamName} vs ${detail.fixture.awayTeamName} — Pronostic IA | BONUVO`
+    : resolvedLocale === "en"
+      ? "Match Statistical Forecast — BONUVO AI"
+      : "Analyse Match — BONUVO AI";
+
+  const matchDescription = detail
+    ? resolvedLocale === "en"
+      ? `${detail.fixture.homeTeamName} vs ${detail.fixture.awayTeamName} (${detail.fixture.leagueName}): AI probabilities, key players, recent form and H2H.`
+      : `${detail.fixture.homeTeamName} vs ${detail.fixture.awayTeamName} (${detail.fixture.leagueName}) : probabilités BONUVO AI, joueurs clés, forme récente et H2H.`
+    : resolvedLocale === "en"
+      ? "Detailed BONUVO AI probability breakdown, key players, recent form and H2H."
+      : "Distribution de probabilités BONUVO AI, joueurs clés, forme récente et H2H.";
+
   return buildLocalizedMetadata({
     locale: resolvedLocale,
-    pathname: `/pronostics/${fixtureId}`,
-    title:
-      resolvedLocale === "en"
-        ? "Match Statistical Forecast — BONUVO AI"
-        : "Analyse Match — BONUVO AI",
-    description:
-      resolvedLocale === "en"
-        ? "Detailed BONUVO AI probability breakdown, key players, recent form and H2H."
-        : "Distribution de probabilités BONUVO AI, joueurs clés, forme récente et H2H.",
+    pathname: `/pronostics/${canonicalSlug}`,
+    title: matchTitle,
+    description: matchDescription,
   });
 }
 
@@ -54,11 +80,17 @@ export default async function PublicFixtureDetailPage({
   const resolvedLocale: "fr" | "en" = locale === "en" ? "en" : "fr";
   const isEn = resolvedLocale === "en";
 
-  if (!uuidSchema.safeParse(fixtureId).success) {
-    notFound();
+  if (uuidSchema.safeParse(fixtureId).success) {
+    const slug = await resolveFixtureSlugById(fixtureId);
+    if (!slug) {
+      notFound();
+    }
+    permanentRedirect(
+      `/${resolvedLocale}${localizePublicPathname(`/pronostics/${slug}`, resolvedLocale)}`,
+    );
   }
 
-  const detail = await getPublicFixtureDetail(fixtureId);
+  const detail = await getPublicFixtureDetailBySlug(fixtureId);
   if (!detail) {
     notFound();
   }
@@ -82,8 +114,31 @@ export default async function PublicFixtureDetailPage({
     ? Math.round(((primary.probabilities.draw ?? 0) + (primary.probabilities.away ?? 0)) * 100)
     : null;
 
+  const siteBase = resolvePublicSiteUrl();
+  const canonicalPath = localizePublicPathname(
+    `/pronostics/${fixture.slug || fixtureId}`,
+    resolvedLocale,
+  );
+  const eventUrl = `${siteBase}/${resolvedLocale}${canonicalPath}`;
+  const sportsEventJsonLd = serializeSafeJsonLd(buildSportsEventJsonLd({ fixture, url: eventUrl }));
+  const breadcrumbJsonLd = serializeSafeJsonLd(
+    buildBreadcrumbJsonLd([
+      { name: "BONUVO", url: `${siteBase}/${resolvedLocale}` },
+      {
+        name: isEn ? "Predictions" : "Pronostics",
+        url: `${siteBase}/${resolvedLocale}${localizePublicPathname("/pronostics", resolvedLocale)}`,
+      },
+      {
+        name: `${fixture.homeTeamName} vs ${fixture.awayTeamName}`,
+        url: eventUrl,
+      },
+    ]),
+  );
+
   return (
     <div className="space-y-8 py-3 sm:py-5">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: sportsEventJsonLd }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd }} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button asChild variant="ghost" size="sm">
           <Link href="/pronostics">

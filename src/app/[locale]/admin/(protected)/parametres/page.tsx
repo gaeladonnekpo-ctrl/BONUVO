@@ -1,5 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { ClearCacheButton } from "@/components/layout/ClearCacheButton";
 import { SettingsView } from "@/components/admin/views/SettingsView";
 import { listSettingsForAdmin } from "@/modules/admin/service";
 import { requireAdminAccess } from "@/server/auth/guards";
@@ -23,6 +24,7 @@ export default async function AdminSettingsPage({
       <AdminPageHeader
         title="Paramètres de la plateforme"
         description="Lecture réservée (settings.read) ; modification réservée aux super_admin (settings.manage)."
+        actions={<ClearCacheButton locale={locale} compact />}
       />
       <SettingsView settings={rows} canManage={can(actor, "settings.manage")} />
     </div>

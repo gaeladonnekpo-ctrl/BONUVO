@@ -15,6 +15,7 @@ import type {
   PublicFixtureDto,
   PublicPredictionCardDto,
 } from "@/modules/ai/service/public-ai-types";
+import { buildFixtureSlug } from "@/modules/ai/slug";
 import { PUBLIC_CATALOG_CACHE_TAGS, withCatalogCache } from "@/server/cache/catalog-tags";
 import { withAppDb } from "@/server/db/context";
 import {
@@ -181,6 +182,13 @@ export async function queryPublicFixturesUncached(filter?: {
       const liveTel = getLiveTelemetry(f.externalId);
       return {
         id: f.id,
+        slug:
+          f.slug ||
+          buildFixtureSlug({
+            homeTeamName: teamMap.get(f.homeTeamId)?.name ?? "Home",
+            awayTeamName: teamMap.get(f.awayTeamId)?.name ?? "Away",
+            kickoffAt: f.kickoffAt,
+          }),
         leagueId: f.leagueId,
         leagueName: lName,
         leagueLogo: l?.logoUrl || resolveDefaultLeagueLogo(l?.externalId ?? "", lName),
@@ -339,6 +347,13 @@ async function queryPublicFixtureDetailUncached(fixtureId: string) {
     return {
       fixture: {
         id: fix.id,
+        slug:
+          fix.slug ||
+          buildFixtureSlug({
+            homeTeamName: teamMap.get(fix.homeTeamId)?.name ?? "Home",
+            awayTeamName: teamMap.get(fix.awayTeamId)?.name ?? "Away",
+            kickoffAt: fix.kickoffAt,
+          }),
         leagueId: fix.leagueId,
         leagueName: lName,
         leagueLogo: lRow?.logoUrl || resolveDefaultLeagueLogo(lRow?.externalId ?? "", lName),
@@ -417,4 +432,90 @@ export async function getPublicFixtureDetail(fixtureId: string) {
     ["ai-fixture-detail-v5", fixtureId],
     [PUBLIC_CATALOG_CACHE_TAGS.predictions],
   )();
+}
+
+export async function resolveFixtureSlugById(fixtureId: string): Promise<string | null> {
+  return withAppDb({ scope: "public_catalog" }, async (db) => {
+    const [fix] = await db
+      .select({
+        slug: fixtures.slug,
+        homeTeamId: fixtures.homeTeamId,
+        awayTeamId: fixtures.awayTeamId,
+        kickoffAt: fixtures.kickoffAt,
+      })
+      .from(fixtures)
+      .where(eq(fixtures.id, fixtureId))
+      .limit(1);
+    if (!fix) return null;
+    if (fix.slug) return fix.slug;
+
+    const teamRows = await db
+      .select({ id: teams.id, name: teams.name })
+      .from(teams)
+      .where(inArray(teams.id, [fix.homeTeamId, fix.awayTeamId]));
+    const byId = new Map(teamRows.map((t) => [t.id, t.name]));
+    return buildFixtureSlug({
+      homeTeamName: byId.get(fix.homeTeamId) ?? "Home",
+      awayTeamName: byId.get(fix.awayTeamId) ?? "Away",
+      kickoffAt: fix.kickoffAt,
+    });
+  });
+}
+
+export async function getPublicFixtureDetailBySlug(slug: string) {
+  const fixtureId = await withAppDb({ scope: "public_catalog" }, async (db) => {
+    const [row] = await db
+      .select({ id: fixtures.id })
+      .from(fixtures)
+      .where(eq(fixtures.slug, slug))
+      .limit(1);
+    return row?.id ?? null;
+  });
+  if (!fixtureId) return null;
+  return getPublicFixtureDetail(fixtureId);
+}
+
+export async function listSitemapFixtures(): Promise<Array<{ slug: string; updatedAt: Date }>> {
+  const now = new Date();
+  const from = new Date(now.getTime() - 7 * 24 * 3600_000);
+  const to = new Date(now.getTime() + 7 * 24 * 3600_000);
+
+  return withAppDb({ scope: "public_catalog" }, async (db) => {
+    const rows = await db
+      .select({
+        slug: fixtures.slug,
+        homeTeamId: fixtures.homeTeamId,
+        awayTeamId: fixtures.awayTeamId,
+        kickoffAt: fixtures.kickoffAt,
+        updatedAt: fixtures.updatedAt,
+      })
+      .from(fixtures)
+      .where(and(gte(fixtures.kickoffAt, from), lte(fixtures.kickoffAt, to)))
+      .orderBy(desc(fixtures.kickoffAt))
+      .limit(300);
+
+    if (rows.length === 0) return [];
+    const teamIds = Array.from(new Set(rows.flatMap((r) => [r.homeTeamId, r.awayTeamId])));
+    const teamRows = await db
+      .select({ id: teams.id, name: teams.name })
+      .from(teams)
+      .where(inArray(teams.id, teamIds));
+    const teamMap = new Map(teamRows.map((t) => [t.id, t.name]));
+
+    const seen = new Set<string>();
+    const results: Array<{ slug: string; updatedAt: Date }> = [];
+    for (const r of rows) {
+      const slug =
+        r.slug ||
+        buildFixtureSlug({
+          homeTeamName: teamMap.get(r.homeTeamId) ?? "Home",
+          awayTeamName: teamMap.get(r.awayTeamId) ?? "Away",
+          kickoffAt: r.kickoffAt,
+        });
+      if (!slug || seen.has(slug)) continue;
+      seen.add(slug);
+      results.push({ slug, updatedAt: r.updatedAt });
+    }
+    return results;
+  });
 }

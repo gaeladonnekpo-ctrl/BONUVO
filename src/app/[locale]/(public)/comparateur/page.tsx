@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { AppLocale } from "@/lib/i18n/config";
 import { buildLocalizedMetadata } from "@/lib/i18n/metadata";
 import { CompareTable } from "@/modules/offers/components/CompareTable";
+import { CountryFallbackBanner } from "@/modules/offers/components/CountryFallbackBanner";
 import { PageViewTracker } from "@/modules/offers/components/PageViewTracker";
 import { compareOffers, listOffers } from "@/modules/offers/public-service";
 import { resolvePublicRequestCountry } from "@/server/geo/request-country";
@@ -39,7 +40,7 @@ export default async function ComparatorPage({
     .filter(Boolean)
     .slice(0, 3);
 
-  const [t, { offers }, compared] = await Promise.all([
+  const [t, { offers, meta }, compared] = await Promise.all([
     getTranslations("publicCatalog"),
     listOffers({ countryCode, locale: resolvedLocale }),
     compareOffers({ slugs: cleanSlugs, countryCode, locale: resolvedLocale }),
@@ -65,6 +66,8 @@ export default async function ComparatorPage({
         </div>
         <p className="text-sm text-fg-muted sm:text-base">{t("compareMetaDescription")}</p>
       </header>
+
+      {meta.fallbackApplied ? <CountryFallbackBanner countryCode={countryCode} /> : null}
 
       <CompareTable allOffers={offers} selectedOffers={selectedOffers} countryCode={countryCode} />
     </div>

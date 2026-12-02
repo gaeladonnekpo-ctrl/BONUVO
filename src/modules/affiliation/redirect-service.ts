@@ -113,6 +113,9 @@ export async function resolveAndTrackGoRedirect(params: {
       );
 
     if (!row) return null;
+    if (requestedCountry === "FR" && !row.bookmaker.licensedInFrance) {
+      return null;
+    }
 
     const now = new Date();
     if (row.link.offerId) {

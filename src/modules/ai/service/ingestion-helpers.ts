@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { ExternalFixtureDto } from "@/modules/ai/providers/types";
+import { buildFixtureSlug } from "@/modules/ai/slug";
 import { recordLiveTelemetryFromItems } from "@/modules/ai/service/live-fixture-sync";
 import type { AppDbTransaction } from "@/server/db/context";
 import { fixtures, leagues, seasons, sportsProviders, teams } from "@/server/db/schema";
@@ -359,6 +360,12 @@ export async function upsertNormalizedFixtures(params: {
 
     if (!homeTeam || !awayTeam || homeTeam.id === awayTeam.id) continue;
 
+    const computedSlug = buildFixtureSlug({
+      homeTeamName: item.homeTeam.name,
+      awayTeamName: item.awayTeam.name,
+      kickoffAt: item.kickoffAt,
+    });
+
     await params.db
       .insert(fixtures)
       .values({
@@ -366,6 +373,7 @@ export async function upsertNormalizedFixtures(params: {
         leagueId: params.leagueId,
         seasonId: params.seasonId,
         externalId: item.externalId,
+        slug: computedSlug,
         homeTeamId: homeTeam.id,
         awayTeamId: awayTeam.id,
         kickoffAt: new Date(item.kickoffAt),
@@ -379,6 +387,7 @@ export async function upsertNormalizedFixtures(params: {
       .onConflictDoUpdate({
         target: [fixtures.providerId, fixtures.externalId],
         set: {
+          slug: computedSlug,
           kickoffAt: new Date(item.kickoffAt),
           venueName: item.venue ?? "",
           roundLabel: item.roundLabel ?? "",

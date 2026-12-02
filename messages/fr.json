@@ -60,6 +60,7 @@
   "home": {
     "eyebrow": "Bonus, codes promo & pronostics vérifiés",
     "heroTitle": "Comparer les bookmakers avec des faits vérifiables.",
+    "metaTitle": "BONUVO : comparateur de bookmakers, codes promo vérifiés et pronostics IA",
     "heroDescription": "BONUVO centralise les bonus, codes promo vérifiés, licences par pays et analyses football sans promesse de gain ni données inventées.",
     "disclosureBanner": "Transparence : certaines redirections vers nos bookmakers partenaires peuvent générer une commission d'affiliation sans surcoût pour vous (18+).",
     "catalogEmptyTitle": "Aucune offre disponible pour cette sélection",
@@ -191,6 +192,25 @@
         {
           "title": "3. Droits des membres",
           "body": "Depuis votre espace membre, vous pouvez à tout moment exporter vos données, retirer votre consentement en un clic ou demander la suppression complète de votre compte."
+        }
+      ]
+    },
+    "legalNotice": {
+      "nav": "Mentions légales",
+      "title": "Mentions légales",
+      "lead": "Informations réglementaires relatives à l'éditeur, à la direction de la publication et à l'hébergement du site BONUVO (https://www.bonuvofr.com).",
+      "sections": [
+        {
+          "title": "1. Éditeur et direction de la publication",
+          "body": "Éditeur : [À compléter par le propriétaire — raison sociale ou nom]. Responsable de publication : [À compléter par le propriétaire]. Adresse de contact : [À compléter par le propriétaire]. E-mail officiel : [À compléter par le propriétaire]."
+        },
+        {
+          "title": "2. Hébergement",
+          "body": "Le site est hébergé par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis."
+        },
+        {
+          "title": "3. Nature éditoriale et avertissement (18+)",
+          "body": "BONUVO est un comparateur éditorial indépendant d'offres et d'analyses sportives. BONUVO n'est pas un opérateur de jeux d'argent. Les jeux d'argent comportent des risques : ne jouez jamais au-delà de vos moyens (18+)."
         }
       ]
     }
@@ -382,9 +402,12 @@
     "countryGateUnsupportedDescription": "Aucune offre vérifiée n'est actuellement active pour ce pays. Sélectionnez un autre pays ou affichez toutes les offres disponibles.",
     "countryGateShowGlobal": "Afficher tous les pays",
     "countryGateLinkOffers": "Voir le catalogue",
+    "countryFallbackBanner": "Aucune offre dédiée à votre pays ({country}) pour le moment : voici le catalogue international.",
+    "franceAnjNotice": "Conformément à la réglementation française (ANJ), seuls les opérateurs agréés en France sont affichés pour ce pays. Aucun opérateur agréé ANJ n'est actuellement référencé.",
     "offerIneligibleTitle": "Offre non disponible dans votre pays ({country})",
     "offerIneligibleDescription": "Conformément aux règles d'éligibilité locale, cette offre n'est pas accessible dans le pays sélectionné.",
     "offerIneligibleEligibleList": "Pays éligibles pour cette offre :",
+    "bookmakerIneligibleEligibleList": "Pays éligibles pour ce bookmaker :",
     "offerDetailStepsTitle": "Comment profiter de cette offre",
     "offerDetailStep1": "Vérifiez votre éligibilité et les conditions détaillées ci-dessous.",
     "offerDetailStep2": "Copiez le code promo si un code est associé à cette offre.",
@@ -398,6 +421,8 @@
     "bookmakersEmptyDescription": "Aucun opérateur vérifié n'est encore actif dans la zone sélectionnée.",
     "bookmakerOffersCount": "{count, plural, =0 {0 offre} one {1 offre active} other {# offres actives}}",
     "bookmakerViewProfile": "Voir la fiche bookmaker",
+    "bookmakerMetaTitle": "Avis {name} : bonus, conditions et code promo vérifié | BONUVO",
+    "bookmakerMetaFallbackDescription": "Avis {name} : bonus, conditions, moyens de paiement et licence vérifiés par BONUVO.",
     "bookmakerScoreTitle": "Détail de la note BONUVO",
     "bookmakerScoreBonus": "Bonus & clarté",
     "bookmakerScorePayments": "Paiements locaux",

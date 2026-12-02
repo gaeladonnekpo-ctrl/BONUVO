@@ -2,6 +2,7 @@ import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "@/i18n/routing";
 import { isDesignShowcaseEnabled } from "@/lib/design/showcase-guard";
+import { resolveLegacyEnRedirectPath } from "@/lib/i18n/localized-paths";
 import { createSupabaseProxyClient } from "@/server/auth/supabase";
 import { buildNonceReportOnlyCsp, generateCspNonce } from "@/server/security/csp";
 import { sanitizeRelativeRedirect } from "@/server/security/redirect";
@@ -35,6 +36,15 @@ export async function proxy(request: NextRequest) {
   };
 
   const { locale, path } = stripLocalePrefix(request.nextUrl.pathname);
+
+  if (locale === "en") {
+    const redirectedEnPath = resolveLegacyEnRedirectPath(path);
+    if (redirectedEnPath) {
+      const targetUrl = new URL(`/en${redirectedEnPath}${request.nextUrl.search}`, request.url);
+      return NextResponse.redirect(targetUrl, 301);
+    }
+  }
+
   const isDevShowcasePath = path === "/admin/design" || path.startsWith("/admin/design/");
   const showcaseAllowed = isDevShowcasePath && isDesignShowcaseEnabled();
 

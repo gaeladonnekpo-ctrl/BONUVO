@@ -137,6 +137,7 @@ export async function listPublicPromoCodesRepo(params: {
 
     const result: PublicPromoCodeItem[] = [];
     for (const row of rows) {
+      if (upperCountry === "FR" && !row.bookmaker.licensedInFrance) continue;
       if (row.offer && (row.offer.status !== "published" || row.offer.deletedAt)) continue;
       if (params.bookmakerSlug && row.bookmaker.slug !== params.bookmakerSlug) continue;
       if (targetCountryId) {

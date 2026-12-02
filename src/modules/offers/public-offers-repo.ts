@@ -65,6 +65,7 @@ export async function queryPublishedOffersTx(
 
   const mapped: PublicOfferListItem[] = [];
   for (const { offer, bookmaker, logoUrl } of rawOffers) {
+    if (upperCountry === "FR" && !bookmaker.licensedInFrance) continue;
     const eligibleCountries = offerCountryRows.filter((c) => c.offerId === offer.id);
     if (targetCountryId) {
       const okOffer = eligibleCountries.some((c) => c.countryId === targetCountryId);

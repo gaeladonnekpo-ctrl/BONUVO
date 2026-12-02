@@ -24,6 +24,7 @@ export interface BookmakerDetailProps {
     allowedHosts: string[];
     operatorLicenseNumber?: string;
     operatorLicenseAuthority?: string;
+    licensedInFrance?: boolean;
     status: string;
   };
   countries: Array<{ id: string; code: string; nameFr: string; currencyCode: string }>;
@@ -90,6 +91,9 @@ export function BookmakerDetailView({
   const [opLicenseAuthority, setOpLicenseAuthority] = React.useState(
     bookmaker.operatorLicenseAuthority ?? "",
   );
+  const [licensedInFrance, setLicensedInFrance] = React.useState(
+    Boolean(bookmaker.licensedInFrance),
+  );
   const [logoAssetId, setLogoAssetId] = React.useState<string | null>(bookmaker.logoAssetId);
   const [descFr, setDescFr] = React.useState(bookmaker.descriptionFr);
   const [descEn, setDescEn] = React.useState(bookmaker.descriptionEn);
@@ -126,6 +130,7 @@ export function BookmakerDetailView({
               allowedHosts: hosts,
               operatorLicenseNumber: opLicenseNumber,
               operatorLicenseAuthority: opLicenseAuthority,
+              licensedInFrance,
               descriptionFr: descFr,
               descriptionEn: descEn,
               foundedYear: bookmaker.foundedYear,
@@ -190,6 +195,17 @@ export function BookmakerDetailView({
                 placeholder="ex. Curaçao Gaming Control Board"
                 onChange={(e) => setOpLicenseAuthority(e.target.value)}
               />
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-fg">
+                <input
+                  type="checkbox"
+                  checked={licensedInFrance}
+                  onChange={(e) => setLicensedInFrance(e.target.checked)}
+                  className="h-4 w-4 rounded border-border accent-accent"
+                />
+                <span>Agréé ANJ (France — autorisé pour les visiteurs FR)</span>
+              </label>
             </div>
             <div className="space-y-1.5">
               <label htmlFor="edit-bm-fr" className="text-xs font-semibold text-fg">

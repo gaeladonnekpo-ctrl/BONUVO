@@ -60,6 +60,7 @@
   "home": {
     "eyebrow": "Verified bonuses, promo codes & predictions",
     "heroTitle": "Compare bookmakers with verifiable facts.",
+    "metaTitle": "BONUVO: bookmaker comparison, verified promo codes & AI predictions",
     "heroDescription": "BONUVO brings together country-eligible bonuses, verified promo codes, local licensing, and data-driven football predictions without fabricated claims.",
     "disclosureBanner": "Transparency: outbound links to partner bookmakers may earn BONUVO a commission at no extra cost to you (18+).",
     "catalogEmptyTitle": "No offer available for this selection",
@@ -191,6 +192,25 @@
         {
           "title": "3. Member rights",
           "body": "From your member space, you can export your data at any time, withdraw communication consent in one click, or request full account deletion."
+        }
+      ]
+    },
+    "legalNotice": {
+      "nav": "Legal notice",
+      "title": "Legal notice",
+      "lead": "Regulatory information regarding the publisher, publication director, and hosting provider of BONUVO (https://www.bonuvofr.com).",
+      "sections": [
+        {
+          "title": "1. Publisher & publication director",
+          "body": "Publisher: [To be completed by the owner — legal entity or full name]. Publication director: [To be completed by the owner]. Contact address: [To be completed by the owner]. Official email: [To be completed by the owner]."
+        },
+        {
+          "title": "2. Hosting provider",
+          "body": "This website is hosted by Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, United States."
+        },
+        {
+          "title": "3. Editorial notice & 18+ warning",
+          "body": "BONUVO is an independent editorial comparison and sports analysis platform. BONUVO is not a gambling operator. Gambling involves financial risk: always play responsibly (18+)."
         }
       ]
     }
@@ -382,9 +402,12 @@
     "countryGateUnsupportedDescription": "No verified offers are currently active for this market. Switch country or view all active offers.",
     "countryGateShowGlobal": "View all countries",
     "countryGateLinkOffers": "Browse catalog",
+    "countryFallbackBanner": "No offers dedicated to your country ({country}) yet: showing the international catalog.",
+    "franceAnjNotice": "In accordance with French gambling regulations (ANJ), only ANJ-licensed operators are displayed for France. No ANJ-licensed operator is currently listed.",
     "offerIneligibleTitle": "Offer unavailable in your country ({country})",
     "offerIneligibleDescription": "In compliance with local eligibility rules, this offer is not served in the selected country.",
     "offerIneligibleEligibleList": "Eligible countries for this offer:",
+    "bookmakerIneligibleEligibleList": "Eligible countries for this bookmaker:",
     "offerDetailStepsTitle": "How to claim this offer",
     "offerDetailStep1": "Review eligibility and full terms below.",
     "offerDetailStep2": "Copy the promo code if one is required for this offer.",
@@ -398,6 +421,8 @@
     "bookmakersEmptyDescription": "No verified operator is currently eligible in the selected market.",
     "bookmakerOffersCount": "{count, plural, =0 {0 offers} one {1 active offer} other {# active offers}}",
     "bookmakerViewProfile": "View operator profile",
+    "bookmakerMetaTitle": "{name} Review: Bonus, Terms & Verified Promo Code | BONUVO",
+    "bookmakerMetaFallbackDescription": "{name} review: bonus, terms, payment methods and license verified by BONUVO.",
     "bookmakerScoreTitle": "BONUVO rating breakdown",
     "bookmakerScoreBonus": "Bonuses & clarity",
     "bookmakerScorePayments": "Local payments",

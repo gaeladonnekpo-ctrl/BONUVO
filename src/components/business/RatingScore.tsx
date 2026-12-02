@@ -56,16 +56,7 @@ export function RatingScore({
   }
 
   if (state === "empty" || score === null) {
-    return (
-      <span
-        className={cn(
-          "inline-flex items-center rounded-full border border-border bg-surface-elevated px-3 py-1 text-xs font-medium text-fg-muted",
-          className,
-        )}
-      >
-        {t("ratingUnavailable")}
-      </span>
-    );
+    return null;
   }
 
   const clamped = Math.max(0, Math.min(score, max));

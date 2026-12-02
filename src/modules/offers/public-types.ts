@@ -125,6 +125,8 @@ export interface PublicPromoCodeItem {
 
 export interface PublicCatalogMeta {
   readonly countryCode: string;
+  readonly displayedCountryCode?: string;
+  readonly fallbackApplied?: boolean;
   readonly currencyCode: string;
   readonly isCountryCovered: boolean;
   readonly activeCountries: readonly PublicCountrySummary[];

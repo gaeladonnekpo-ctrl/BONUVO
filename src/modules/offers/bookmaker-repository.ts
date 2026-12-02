@@ -38,6 +38,7 @@ export async function listBookmakersRepo(actorId: string, filter: BookmakerListF
         allowedHosts: bookmakers.allowedHosts,
         appPlatforms: bookmakers.appPlatforms,
         foundedYear: bookmakers.foundedYear,
+        licensedInFrance: bookmakers.licensedInFrance,
         status: bookmakers.status,
         updatedAt: bookmakers.updatedAt,
       })
@@ -62,6 +63,9 @@ export async function getBookmakerByIdRepo(actorId: string, bookmakerId: string)
         foundedYear: bookmakers.foundedYear,
         appPlatforms: bookmakers.appPlatforms,
         allowedHosts: bookmakers.allowedHosts,
+        operatorLicenseNumber: bookmakers.operatorLicenseNumber,
+        operatorLicenseAuthority: bookmakers.operatorLicenseAuthority,
+        licensedInFrance: bookmakers.licensedInFrance,
         status: bookmakers.status,
         deletedAt: bookmakers.deletedAt,
         createdAt: bookmakers.createdAt,

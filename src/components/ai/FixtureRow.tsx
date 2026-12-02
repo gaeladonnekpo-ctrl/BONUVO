@@ -119,7 +119,7 @@ export function FixtureRow({ fixture, locale = "fr" }: FixtureRowProps) {
 
         {/* Mobile-First 3-Column Club Matchup Arena */}
         <Link
-          href={`/pronostics/${fixture.id}`}
+          href={`/pronostics/${fixture.slug || fixture.id}`}
           className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-2xl border border-border/70 bg-surface-subtle/60 p-3 transition-colors group-hover:border-border-strong sm:gap-4 sm:p-3.5"
         >
           <div className="flex flex-col items-center gap-1.5 text-center sm:flex-row sm:text-left">
@@ -264,7 +264,7 @@ export function FixtureRow({ fixture, locale = "fr" }: FixtureRowProps) {
             </p>
           </div>
           <Link
-            href={`/pronostics/${fixture.id}`}
+            href={`/pronostics/${fixture.slug || fixture.id}`}
             className="inline-flex shrink-0 items-center gap-1 font-semibold text-fg transition-transform group-hover:translate-x-0.5 hover:text-accent"
           >
             <span>{isEn ? "Full AI analysis & H2H" : "Analyse IA, joueurs & H2H"}</span>

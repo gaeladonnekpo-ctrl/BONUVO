@@ -43,6 +43,7 @@ export const bookmakers = pgTable(
       .default(sql`ARRAY[]::text[]`),
     operatorLicenseNumber: text("operator_license_number").notNull().default(""),
     operatorLicenseAuthority: text("operator_license_authority").notNull().default(""),
+    licensedInFrance: boolean("licensed_in_france").notNull().default(false),
     status: text("status").$type<BookmakerStatus>().notNull().default("active"),
     deletedAt: timestamp("deleted_at", { withTimezone: true, mode: "date" }),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),

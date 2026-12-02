@@ -1,5 +1,6 @@
 "use client";
 
+import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { LOCALES, type AppLocale } from "@/lib/i18n/config";
@@ -9,13 +10,17 @@ export function LocaleSwitcher({ className }: { className?: string }) {
   const t = useTranslations("controls");
   const locale = useLocale() as AppLocale;
   const pathname = usePathname();
+  const params = useParams();
   const router = useRouter();
 
   function handleSelect(nextLocale: AppLocale) {
     if (nextLocale === locale) {
       return;
     }
-    router.replace(pathname || "/", { locale: nextLocale });
+    const target = pathname?.includes("[")
+      ? { pathname: pathname || "/", params }
+      : pathname || "/";
+    router.replace(target, { locale: nextLocale });
   }
 
   return (

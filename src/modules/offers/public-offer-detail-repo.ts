@@ -107,7 +107,8 @@ export async function getPublicOfferBySlugRepo(params: {
 
     const upperCountry = params.countryCode.toUpperCase();
     const eligibleInCountry =
-      upperCountry === "GLOBAL" || eligibleCountries.some((c) => c.code === upperCountry);
+      (upperCountry === "GLOBAL" || eligibleCountries.some((c) => c.code === upperCountry)) &&
+      (upperCountry !== "FR" || offerRow.bookmaker.licensedInFrance);
 
     const [{ offers: countryOffers }, meta] = await Promise.all([
       queryPublishedOffersTx(tx, {
@@ -120,8 +121,24 @@ export async function getPublicOfferBySlugRepo(params: {
     const fullItem = countryOffers.find((item) => item.id === offerRow.offer.id);
     if (!fullItem) return null;
 
+    const locText = (text: string) =>
+      localizeFinancialText({ text, targetCurrency: meta.currencyCode, locale: params.locale });
+
+    const mappedTerms = termsRows.map((t) => ({
+      id: t.id,
+      title: locText(t.title),
+      body: locText(t.body),
+    }));
+    const positiveHighlights = highlightRows
+      .filter((h) => h.polarity === "positive")
+      .map((h) => locText(h.label));
+    const negativeHighlights = highlightRows
+      .filter((h) => h.polarity === "negative")
+      .map((h) => locText(h.label));
+
     if (!eligibleInCountry) {
-      // B11: never expose redirect link or promo code for an ineligible country
+      // B11: never expose redirect link or promo code for an ineligible country,
+      // while keeping editorial content (terms, highlights, verification date) indexable.
       return {
         eligibleInCountry: false,
         requestedCountryCode: upperCountry,
@@ -131,32 +148,21 @@ export async function getPublicOfferBySlugRepo(params: {
           promoCode: undefined,
           promoCodeId: null,
         },
-        terms: [],
-        positiveHighlights: [],
-        negativeHighlights: [],
+        terms: mappedTerms,
+        positiveHighlights,
+        negativeHighlights,
         eligibleCountries,
         neighboringOffers: [],
       };
     }
 
-    const locText = (text: string) =>
-      localizeFinancialText({ text, targetCurrency: meta.currencyCode, locale: params.locale });
-
     return {
       eligibleInCountry: true,
       requestedCountryCode: upperCountry,
       offer: fullItem,
-      terms: termsRows.map((t) => ({
-        id: t.id,
-        title: locText(t.title),
-        body: locText(t.body),
-      })),
-      positiveHighlights: highlightRows
-        .filter((h) => h.polarity === "positive")
-        .map((h) => locText(h.label)),
-      negativeHighlights: highlightRows
-        .filter((h) => h.polarity === "negative")
-        .map((h) => locText(h.label)),
+      terms: mappedTerms,
+      positiveHighlights,
+      negativeHighlights,
       eligibleCountries,
       neighboringOffers: countryOffers.filter((item) => item.id !== fullItem.id).slice(0, 3),
     };

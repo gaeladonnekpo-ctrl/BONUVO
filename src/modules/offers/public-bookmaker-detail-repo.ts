@@ -130,7 +130,8 @@ export async function getPublicBookmakerBySlugRepo(params: {
     ]);
 
     const eligibleInCountry =
-      upperCountry === "GLOBAL" || bmCountries.some((c) => c.countryCode === upperCountry);
+      (upperCountry === "GLOBAL" || bmCountries.some((c) => c.countryCode === upperCountry)) &&
+      (upperCountry !== "FR" || row.bookmaker.licensedInFrance);
     const targetCountryId =
       bmCountries.find((c) => c.countryCode === upperCountry)?.countryId ?? null;
 
@@ -146,7 +147,10 @@ export async function getPublicBookmakerBySlugRepo(params: {
     const uniquePayments = Array.from(
       new Map(
         bmPayments
-          .filter((p) => upperCountry === "GLOBAL" || p.countryCode === upperCountry)
+          .filter(
+            (p) =>
+              !eligibleInCountry || upperCountry === "GLOBAL" || p.countryCode === upperCountry,
+          )
           .map((p) => [
             p.slug,
             {

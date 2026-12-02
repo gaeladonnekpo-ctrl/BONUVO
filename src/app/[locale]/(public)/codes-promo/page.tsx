@@ -2,6 +2,7 @@ import { TicketPercent } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { AppLocale } from "@/lib/i18n/config";
 import { buildLocalizedMetadata } from "@/lib/i18n/metadata";
+import { CountryFallbackBanner } from "@/modules/offers/components/CountryFallbackBanner";
 import { PageViewTracker } from "@/modules/offers/components/PageViewTracker";
 import { PromoCodesCatalog } from "@/modules/offers/components/PromoCodesCatalog";
 import { listPromoCodes } from "@/modules/offers/public-service";
@@ -33,7 +34,7 @@ export default async function PromoCodesPage({
   const queryCountry = typeof sp.pays === "string" ? sp.pays : undefined;
   const countryCode = await resolvePublicRequestCountry(queryCountry);
 
-  const [t, { codes }] = await Promise.all([
+  const [t, { codes, meta }] = await Promise.all([
     getTranslations("publicCatalog"),
     listPromoCodes({ countryCode, locale: resolvedLocale }),
   ]);
@@ -51,6 +52,8 @@ export default async function PromoCodesPage({
         </div>
         <p className="text-sm text-fg-muted sm:text-base">{t("promoCodesSubtitle")}</p>
       </header>
+
+      {meta.fallbackApplied ? <CountryFallbackBanner countryCode={countryCode} /> : null}
 
       <PromoCodesCatalog codes={codes} countryCode={countryCode} />
     </div>

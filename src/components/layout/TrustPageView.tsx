@@ -2,7 +2,8 @@ import { useTranslations } from "next-intl";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export type TrustPageKey = "methodology" | "affiliation" | "responsible" | "privacy";
+export type TrustPageKey =
+  "methodology" | "affiliation" | "responsible" | "privacy" | "legalNotice";
 
 interface TrustSectionItem {
   readonly title: string;

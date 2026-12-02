@@ -85,6 +85,7 @@ export async function saveBookmaker(
           allowedHosts: parsed.allowedHosts,
           operatorLicenseNumber: parsed.operatorLicenseNumber,
           operatorLicenseAuthority: parsed.operatorLicenseAuthority,
+          licensedInFrance: parsed.licensedInFrance,
           status: parsed.status,
           deletedAt: parsed.status === "archived" ? new Date() : null,
         })
@@ -107,6 +108,7 @@ export async function saveBookmaker(
         allowedHosts: parsed.allowedHosts,
         operatorLicenseNumber: parsed.operatorLicenseNumber,
         operatorLicenseAuthority: parsed.operatorLicenseAuthority,
+        licensedInFrance: parsed.licensedInFrance,
         status: parsed.status,
       })
       .returning();

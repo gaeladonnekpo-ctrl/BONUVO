@@ -90,6 +90,14 @@ export function OfferList({
   }
 
   if (offers.length === 0) {
+    if (countryCode === "FR") {
+      return (
+        <EmptyState
+          title={t("countryGateUnsupportedTitle", { country: "FR" })}
+          description={t("franceAnjNotice")}
+        />
+      );
+    }
     return <CountryGate countryCode={countryCode} isCovered={isCountryCovered} />;
   }
 

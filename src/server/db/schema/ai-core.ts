@@ -177,6 +177,7 @@ export const fixtures = pgTable(
       .notNull()
       .references(() => seasons.id, { onDelete: "cascade" }),
     externalId: text("external_id").notNull(),
+    slug: text("slug"),
     homeTeamId: uuid("home_team_id")
       .notNull()
       .references(() => teams.id, { onDelete: "cascade" }),
@@ -197,6 +198,7 @@ export const fixtures = pgTable(
   },
   (table) => [
     uniqueIndex("fixtures_provider_ext_uidx").on(table.providerId, table.externalId),
+    uniqueIndex("fixtures_slug_uidx").on(table.slug),
     index("fixtures_kickoff_idx").on(table.kickoffAt),
     index("fixtures_league_kickoff_idx").on(table.leagueId, table.kickoffAt),
     index("fixtures_status_idx").on(table.fixtureStatus, table.kickoffAt),

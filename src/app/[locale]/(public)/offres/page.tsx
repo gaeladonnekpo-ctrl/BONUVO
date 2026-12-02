@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/lib/i18n/config";
 import { buildLocalizedMetadata } from "@/lib/i18n/metadata";
 import { serializeSafeJsonLd } from "@/lib/seo/json-ld";
+import { CountryFallbackBanner } from "@/modules/offers/components/CountryFallbackBanner";
 import { OfferList } from "@/modules/offers/components/OfferList";
 import { PageViewTracker } from "@/modules/offers/components/PageViewTracker";
 import { listOffers } from "@/modules/offers/public-service";
@@ -79,6 +80,8 @@ export default async function OffersCatalogPage({
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-trust" aria-hidden="true" />
         <p>{tHome("disclosureBanner")}</p>
       </div>
+
+      {meta.fallbackApplied ? <CountryFallbackBanner countryCode={countryCode} /> : null}
 
       <section aria-labelledby="offers-list-sr-heading">
         <h2 id="offers-list-sr-heading" className="sr-only">

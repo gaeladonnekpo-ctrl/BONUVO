@@ -155,6 +155,7 @@ export async function listPublicBookmakersRepo(params: {
 
     const items: PublicBookmakerListItem[] = [];
     for (const { bookmaker, logoUrl } of rawBms) {
+      if (upperCountry === "FR" && !bookmaker.licensedInFrance) continue;
       if (
         targetCountryId &&
         !bmCountries.some(

@@ -65,6 +65,7 @@ export const bookmakerInputSchema = z.object({
     }),
   operatorLicenseNumber: z.string().trim().max(180).default(""),
   operatorLicenseAuthority: z.string().trim().max(180).default(""),
+  licensedInFrance: z.boolean().default(false),
   status: z.enum(["active", "inactive", "archived"]).default("active"),
 });
 

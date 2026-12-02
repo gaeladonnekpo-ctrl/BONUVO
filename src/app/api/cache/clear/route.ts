@@ -1,4 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { requireActionPermission } from "@/server/auth/guards";
+import { ForbiddenError, UnauthorizedError } from "@/server/auth/permissions";
 import { invalidatePublicCatalogTags } from "@/server/cache/catalog-tags";
 import { getServerEnv } from "@/server/env";
 import { extractTrustedClientIp, hashIp } from "@/server/security/ip";
@@ -23,6 +25,23 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       { ok: false, error: { code: "FORBIDDEN_ORIGIN", message: "Origine non autorisée." } },
       { status: 403, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  try {
+    await requireActionPermission("offers.read");
+  } catch (error) {
+    const status =
+      error instanceof UnauthorizedError ? 401 : error instanceof ForbiddenError ? 403 : 403;
+    return NextResponse.json(
+      {
+        ok: false,
+        error: {
+          code: status === 401 ? "UNAUTHORIZED" : "FORBIDDEN",
+          message: "Session administrateur requise.",
+        },
+      },
+      { status, headers: { "Cache-Control": "no-store" } },
     );
   }
 

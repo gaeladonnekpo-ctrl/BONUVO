@@ -99,8 +99,28 @@ export async function listOffers(params: {
   locale: "fr" | "en";
   filter?: Record<string, unknown>;
 }) {
+  const upper = params.countryCode.toUpperCase();
   const parsed = publicOffersFilterSchema.parse(params.filter ?? {});
-  return listOffersCached(params.countryCode.toUpperCase(), params.locale, JSON.stringify(parsed));
+  const filterJson = JSON.stringify(parsed);
+  const result = await listOffersCached(upper, params.locale, filterJson);
+
+  if (result.offers.length === 0 && upper !== "GLOBAL" && upper !== "FR") {
+    const globalResult = await listOffersCached("GLOBAL", params.locale, filterJson);
+    if (globalResult.offers.length > 0) {
+      return {
+        offers: globalResult.offers,
+        meta: {
+          ...result.meta,
+          currencyCode: globalResult.meta.currencyCode,
+          paymentMethods: globalResult.meta.paymentMethods,
+          fallbackApplied: true,
+          displayedCountryCode: "GLOBAL",
+        },
+      };
+    }
+  }
+
+  return result;
 }
 
 export async function getOffer(params: { slug: string; countryCode: string; locale: "fr" | "en" }) {
@@ -110,7 +130,26 @@ export async function getOffer(params: { slug: string; countryCode: string; loca
 }
 
 export async function listBookmakers(countryCode: string) {
-  return listBookmakersCached(countryCode.toUpperCase());
+  const upper = countryCode.toUpperCase();
+  const result = await listBookmakersCached(upper);
+
+  if (result.bookmakers.length === 0 && upper !== "GLOBAL" && upper !== "FR") {
+    const globalResult = await listBookmakersCached("GLOBAL");
+    if (globalResult.bookmakers.length > 0) {
+      return {
+        bookmakers: globalResult.bookmakers,
+        meta: {
+          ...result.meta,
+          currencyCode: globalResult.meta.currencyCode,
+          paymentMethods: globalResult.meta.paymentMethods,
+          fallbackApplied: true,
+          displayedCountryCode: "GLOBAL",
+        },
+      };
+    }
+  }
+
+  return result;
 }
 
 export async function getBookmaker(params: {
@@ -129,12 +168,29 @@ export async function listPromoCodes(params: {
   bookmakerSlug?: string;
   q?: string;
 }) {
-  return listPromoCodesCached(
-    params.countryCode.toUpperCase(),
-    params.locale ?? "fr",
-    params.bookmakerSlug?.trim().toLowerCase() || undefined,
-    params.q?.trim().slice(0, 80) || undefined,
-  );
+  const upper = params.countryCode.toUpperCase();
+  const locale = params.locale ?? "fr";
+  const bmSlug = params.bookmakerSlug?.trim().toLowerCase() || undefined;
+  const query = params.q?.trim().slice(0, 80) || undefined;
+  const result = await listPromoCodesCached(upper, locale, bmSlug, query);
+
+  if (result.codes.length === 0 && upper !== "GLOBAL" && upper !== "FR") {
+    const globalResult = await listPromoCodesCached("GLOBAL", locale, bmSlug, query);
+    if (globalResult.codes.length > 0) {
+      return {
+        codes: globalResult.codes,
+        meta: {
+          ...result.meta,
+          currencyCode: globalResult.meta.currencyCode,
+          paymentMethods: globalResult.meta.paymentMethods,
+          fallbackApplied: true,
+          displayedCountryCode: "GLOBAL",
+        },
+      };
+    }
+  }
+
+  return result;
 }
 
 export async function compareOffers(params: {
@@ -142,10 +198,26 @@ export async function compareOffers(params: {
   countryCode: string;
   locale: "fr" | "en";
 }) {
+  const upper = params.countryCode.toUpperCase();
   const cleaned = compareSlugsSchema.parse(params.slugs);
-  return compareOffersCached(
-    JSON.stringify(cleaned),
-    params.countryCode.toUpperCase(),
-    params.locale,
-  );
+  const slugsJson = JSON.stringify(cleaned);
+  const result = await compareOffersCached(slugsJson, upper, params.locale);
+
+  if (result.items.length === 0 && upper !== "GLOBAL" && upper !== "FR") {
+    const globalResult = await compareOffersCached(slugsJson, "GLOBAL", params.locale);
+    if (globalResult.items.length > 0) {
+      return {
+        items: globalResult.items,
+        meta: {
+          ...result.meta,
+          currencyCode: globalResult.meta.currencyCode,
+          paymentMethods: globalResult.meta.paymentMethods,
+          fallbackApplied: true,
+          displayedCountryCode: "GLOBAL",
+        },
+      };
+    }
+  }
+
+  return result;
 }
