@@ -25,8 +25,8 @@ describe("Point 10 fixes", () => {
     const urls = entries.map((e) => e.url);
 
     expect(urls.some((u) => u.endsWith("/fr/pronostics"))).toBe(true);
-    expect(urls.some((u) => u.endsWith("/en/pronostics"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/en/predictions"))).toBe(true);
     expect(urls.some((u) => u.endsWith("/fr/communaute"))).toBe(true);
-    expect(urls.some((u) => u.endsWith("/en/communaute"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/en/community"))).toBe(true);
   });
 });
